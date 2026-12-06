@@ -31,15 +31,19 @@ main
     sta (RT_PARAM_1),y
     iny
     sta (RT_PARAM_1),y
+    iny
+    sta (RT_PARAM_1),y
+    iny
+    sta (RT_PARAM_1),y
 
-    lda #6
+    lda #8
     sta RT_RTN_REF
     lda #04
     sta RT_RTN_REF + 1
 
     ldy #0
 
-    jsr string_to_byte
+    jsr string_to_int
 
 rts
 ; core subroutines

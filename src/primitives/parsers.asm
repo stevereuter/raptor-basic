@@ -144,4 +144,103 @@ string_to_byte:
     lda #0
     jmp @return
 
-; -------------------------- INT(string) convert int to byte
+; -------------------------- INT(string) convert string to 16-bit unsigned int
+; we start at the first character, which is the highest, then loop through each
+; shifting the previous as we go, just like the byte version.
+; uses param 2 to hold the current digit while shifting/clamping
+; uses param 3 (low/high) for holding the running total
+string_to_int:
+    ldy #0
+    lda (RT_PARAM_1),y      ; string length
+    beq @setMin
+    tax                     ; X = remaining char count (loop counter)
+
+    ; advance RT_PARAM_1 by +2 so index Y = 0..len-1 points directly to chars
+    lda RT_PARAM_1
+    clc
+    adc #2
+    sta RT_PARAM_1
+    bcc +
+    inc RT_PARAM_1 + 1
++
+    lda #0
+    sta RT_PARAM_3          ; running total low byte
+    sta RT_PARAM_3 + 1      ; running total high byte
+    ldy #0                  ; char index
+
+@loop:
+    lda (RT_PARAM_1),y      ; get the next character
+    sec
+    sbc #48                 ; convert from PETSCII to number
+    bcc @nextChar           ; ignore below '0'
+    cmp #10
+    bcs @nextChar           ; ignore above '9'
+    sta RT_PARAM_2          ; park current digit (0..9)
+
+    ; 1) total * 2 (shift 16-bit RT_PARAM_3 left by 1)
+    asl RT_PARAM_3
+    rol RT_PARAM_3 + 1
+    bcs @setMax
+
+    ; save (total * 2) in RT_TEMP / RT_TEMP + 1
+    lda RT_PARAM_3
+    sta RT_TEMP
+    lda RT_PARAM_3 + 1
+    sta RT_TEMP + 1
+
+    ; 2) total * 4
+    asl RT_PARAM_3
+    rol RT_PARAM_3 + 1
+    bcs @setMax
+
+    ; 3) total * 8
+    asl RT_PARAM_3
+    rol RT_PARAM_3 + 1
+    bcs @setMax
+
+    ; 4) total * 10 = (total * 8) + (total * 2)
+    lda RT_PARAM_3
+    clc
+    adc RT_TEMP
+    sta RT_PARAM_3
+    lda RT_PARAM_3 + 1
+    adc RT_TEMP + 1
+    sta RT_PARAM_3 + 1
+    bcs @setMax
+
+    ; 5) add current digit from RT_PARAM_2 to 16-bit total
+    lda RT_PARAM_3
+    clc
+    adc RT_PARAM_2
+    sta RT_PARAM_3
+    lda RT_PARAM_3 + 1
+    adc #0
+    sta RT_PARAM_3 + 1
+    bcs @setMax
+
+@nextChar:
+    iny                     ; next character index
+    dex                     ; decrement remaining char count
+    bne @loop
+    jmp @return
+
+@setMax:
+    lda #$FF
+    sta RT_PARAM_3
+    sta RT_PARAM_3 + 1
+
+@return:
+    ldy #0
+    lda RT_PARAM_3
+    sta (RT_RTN_REF),y      ; store low byte
+    ldy #1
+    lda RT_PARAM_3 + 1
+    sta (RT_RTN_REF),y      ; store high byte
+    ldy #0                  ; restore Y = 0 invariant
+    rts
+
+@setMin:
+    lda #0
+    sta RT_PARAM_3
+    sta RT_PARAM_3 + 1
+    jmp @return
