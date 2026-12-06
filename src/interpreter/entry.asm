@@ -1,30 +1,39 @@
-CHRIN  = $FFCF
-CLRCHN = $FFCC
-CR     = $0D
-MAX_IN = 80
+; kernel commands
+CHRIN           = $FFCF
+CLRCHN          = $FFCC
+; constants
+RETURN          = $0D
+MAX_IN          = 80
 
-; zero page
-IN_LEN = $0E
-IN_BUF = $10
+; zero page references
+IN_STATUS       = $03
+IN_POS_OFFSET   = $12
+IN_TYPE         = $13
+IN_BYTE_PR_1    = $14
+IN_BYTE_PR_2    = $16
+IN_BYTE_PR_3    = $18
+IN_BYTE_PR_4    = $1A
+IN_CHAR_LEN     = $1C
+IN_CHAR_BUF     = $1E
 
 read_line_kernel:
     jsr CLRCHN          ; ensure default keyboard/screen input
     ldx #$00
 @loop:
-    jsr CHRIN           ; waits for CR on first char, then yields line chars in A
-    cmp #CR
+    jsr CHRIN           ; waits for RETURN on first char, then yields line chars in A
+    cmp #RETURN
     beq @done
-    sta IN_BUF,x
+    sta IN_CHAR_BUF,x
     inx
     cpx #MAX_IN
     bcc @loop
-    ; If line hit MAX_IN without CR, drain until CR or handle error
+    ; If line hit MAX_IN without RETURN, drain until RETURN or handle error
 @drain:
     jsr CHRIN
-    cmp #CR
+    cmp #RETURN
     bne @drain
 @done:
-    stx IN_LEN
+    stx IN_CHAR_LEN
     ldy #$00            ; keep Y=0 invariant clean
     rts
 
