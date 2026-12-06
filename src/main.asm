@@ -37,6 +37,8 @@ main
     lda #04
     sta RT_RTN_REF + 1
 
+    ldy #0
+
     jsr string_to_byte
 
 rts

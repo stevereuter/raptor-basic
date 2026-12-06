@@ -71,76 +71,77 @@ byte_to_string:
 
 ; -------------------------- string parsers
 ; -------------------------- BYTE(string) convert string to byte
-; Input:  RT_PARAM_1 points to [len_lo, len_hi, char0, char1, ...]
-; Output: Result stored at (RT_RTN_REF), clamped to 255 on overflow
+; we start at the first character, which is the highest, then loop through each
+; shifting the previous as we go.
+; - So the first number gets stored as a 1
+; - if there is another number it becomes 10
+; - if there is another number it becomes 100
 string_to_byte:
-    ldy #$00
-    lda (RT_PARAM_1),y      ; string length (assumes 1..255 in low byte)
-    beq @zero
+    lda (RT_PARAM_1),y      ; string length
+    beq @setMin
     tax                     ; X = remaining char count (loop counter)
 
     ; advance RT_PARAM_1 by +2 so index Y = 0..len-1 points directly to chars
     lda RT_PARAM_1
     clc
-    adc #$02
+    adc #2
     sta RT_PARAM_1
     bcc +
     inc RT_PARAM_1 + 1
 +
-    lda #$00
-    sta RT_TEMP             ; running total (clamped to 255)
-    ldy #$00                ; char index
+    lda #0
+    sta RT_TEMP             ; running total
+    ldy #0                  ; char index
 
 @loop:
-    lda (RT_PARAM_1),y
+    lda (RT_PARAM_1),y      ; get the next character
     sec
-    sbc #$30                ; ASCII/PETSCII '0' -> 0
-    bcc @next               ; ignore non-digits if any
-    cmp #$0A
-    bcs @next               ; ignore > '9'
+    sbc #48                 ; convert from PETSCII to number
+    bcc @nextChar           ; ignore if below range
+    cmp #10
+    bcs @nextChar           ; ignore if above range
 
-    sta RT_TEMP + 1         ; save digit (0..9)
+    sta RT_TEMP + 1         ; store current number to temp 2
 
-    ; multiply current total in RT_TEMP by 10:
-    ; total * 10 = (total * 8) + (total * 2)
+    ; multiply current total x10 because the number in temp 2 goes after it
     lda RT_TEMP
-    asl                     ; * 2
-    bcs @clamp
-    sta RT_TEMP             ; temp = val * 2
+    asl                     ; shift bit x2
+    bcs @setMax
+    sta RT_TEMP             ; temp = val x2
 
-    asl                     ; * 4
-    bcs @clamp
-    asl                     ; * 8
-    bcs @clamp
+    asl                     ; shift bit x4
+    bcs @setMax
+    asl                     ; shift bit x8
+    bcs @setMax
 
     clc
-    adc RT_TEMP             ; (val * 8) + (val * 2) = val * 10
-    bcs @clamp
+    adc RT_TEMP             ; temp = x10 (val x8) + (val x2) = val x10
+    bcs @setMax
 
-    ; add current digit
+    ; add multiple to the new value
     clc
-    adc RT_TEMP + 1
-    bcs @clamp
+    adc RT_TEMP + 1         ; update the total, add the multiple and the existing value
+    bcs @setMax             ; set to max if overflow
     sta RT_TEMP
 
-@next:
-    iny
-    dex
-    bne @loop
+@nextChar:
+    iny                     ; increment y, next register/character
+    dex                     ; decrement x, character count
+    bne @loop               ; process the next character, count is not zero          
 
-    lda RT_TEMP
-    jmp @store
+    lda RT_TEMP             ; move the grand total back to a
+    jmp @return
 
-@clamp:
+@setMax:
     lda #$FF
 
-@store:
-    ldy #$00
-    sta (RT_RTN_REF),y
+@return:
+    ldy #0                  ; rest y
+    sta (RT_RTN_REF),y      ; store the byte value
     rts
 
-@zero:
-    lda #$00
-    jmp @store
+@setMin:
+    lda #0
+    jmp @return
 
 ; -------------------------- INT(string) convert int to byte
