@@ -28,7 +28,7 @@ Raptor BASIC operates through four distinct processing phases:
 **_Raptor BASIC _** (6 bytes total): Code and variable data are stored compactly inline.
 
 ```basic
-1000 LET BYTE X = 255
+1000 LET X = 255
 ```
 
 ### Execution Speedups
@@ -236,7 +236,7 @@ B-- (B = B - 1)
 Using shorthand to multiply and divide the variable value:
 
 ```basic
-B \* = 10 (B = B \* 10)
+B *= 10 (B = B * 10)
 B /= 10 (B = B / 10)
 ```
 
@@ -315,7 +315,7 @@ Functions transform input data into a single output value. They rely on strict f
 Function examples operating within expressions and subroutines
 
 ```Basic
-LET BYTE X = ABS(Y)
+LET X = ABS(Y)
 PRINT LEFT(S, 1)
 ```
 
@@ -355,21 +355,21 @@ RETURN_BYTE = BYTE(STRING_VALUE)
 B = BYTE("255")
 ```
 
-Also used as a type definition when defining a byte variable or constant, see [CONST](#const) and [LET](#let), and a function for parsing a string to a byte.
+Also used as a type definition when defining a byte variable or constant, see [CONST](#const) and [LET](#let). This is the default data type and doesn't need the BYTE keyword.
 
 [Variable](#let) or type byte
 
 ```basic
-LET BYTE B
+LET B
 ```
 
 [Constant](#const) of type byte
 
 ```basic
-CONST BYTE CB = 25
+CONST CB = 25
 ```
 
-A [block scoped variable](#block-scoped-variables) with type byte
+A [block scoped variable](#block-scoped-variables) with type byte. Block scoped variables do require the keyword.
 
 ```basic
 FOR BYTE I = 0 TO 9
@@ -379,17 +379,19 @@ NEXT
 
 ### CONST
 
-Saving a value as a constant instead of a variable will add speed as the value will actually be copied to all locations instead of the pointer reference. It will take up no more space than a variable but will avoid the lookup. Like variables, multiple constants can be defined inline.
+Saving a value as a constant instead of a variable will add speed as the value will actually be copied to all locations instead of the pointer reference. It will take up no more space than a variable but will avoid the lookup. Like variables, multiple constants can be defined inline. Variables are byte by default and require the the INT keyword for an integer value.
 
 ```basic
-CONST BYTE B = 255
+CONST B = 255
 
-CONST BYTE A = 10, B = 20, C = 20
+CONST A = 10, B = 20, C = 20
+
+CONST INT I = 1000
 ```
 
 ### DEF FN
 
-For defining custom functions that return a value from any part of the program. Functions use 3-4 character names, can have 1 to 3 parameters which work like [block scope variables](#temporary-block-scope-variables), and return a value. Functions can be written 2 ways.
+For defining custom functions that return a value from any part of the program. Functions use 3-4 character names, can have 1 to 3 parameters which work like [block scope variables](#temporary-block-scope-variables), and return a value. The return value is byte by default by can be int using the INT keyword. Functions can be written 2 ways.
 
 **_Inline functions_** are for simple calculations and address immediately returned.
 
@@ -407,6 +409,11 @@ IF !X THEN RETURN 0
 IF !Y THEN RETURN 0
 RETURN X\*Y
 ENDFN
+```
+
+Returning INT
+```basic
+DEF FN INT RSCN() => RND(1000)
 ```
 
 #### RETURN
