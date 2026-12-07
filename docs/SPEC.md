@@ -54,6 +54,10 @@ Each line in the program will start with the line number and the length of the l
 
 {type}{line number x2}{length}{...instruction}
 
+### Line Numbers
+
+Line numbers are stored as an unsigned integer from 1-65025.
+
 ### Zero Page usage
 
 - **Entry:** Holds input stream
@@ -110,14 +114,14 @@ Once the program is interpreted it's stored as byte code. Everything to be proce
 
 #### General
 
-| Bit     | Description | Values                                                               |
-| ------- | ----------- | -------------------------------------------------------------------- |
-| 1       | source      | 0: system (named sub/func) 1: user (lines, varables, fn, sub)        |
-| 2 and 3 | data type   | 00: byte, 01: int, 10: string, 11: function                          |
-| 4       | mutable     | 0: no, static, 1: yes, variable                                      |
-| 5       | array       | 0: no, single, 1: yes, array                                         |
-| 6       | value type  | 0: source, 1: reference                                              |
-| 7 and 8 | options     | param count/number type 0: line, 1: variable, 2: scope, 3: anonymous |
+| Bit     | Description | Values                                                           |
+| ------- | ----------- | ---------------------------------------------------------------- |
+| 1       | source      | 0: system (named sub/func) 1: user (lines, varables, fn, sub)    |
+| 2 and 3 | data type   | 00: byte, 01: int, 10: string, 11: function                      |
+| 4       | mutable     | 0: no, static, 1: yes, variable                                  |
+| 5       | array       | 0: no, single, 1: yes, array                                     |
+| 6       | source      | 0: no, reference, 1: yes, is source                              |
+| 7 and 8 | options     | param count/number type 0: value, 1: variable (named), 2: scoped |
 
 #### Variables
 
@@ -140,6 +144,19 @@ Once the program is interpreted it's stored as byte code. Everything to be proce
 | 5       | array       | 0: single              |
 | 6       | value       | 1: reference           |
 | 7 and 8 | options     | func param count 0 - 3 |
+
+#### Index
+
+| Name         | Use |              Data type 2, 4 | Mutable 8 | Array 16 | Source 32 |      Options 64, 128 |    Value |
+| :----------- | --: | --------------------------: | --------: | -------: | --------: | -------------------: | -------: |
+| Line numbers |   0 |                     1 (int) |         0 |        0 |      0, 1 |                    0 |    2, 34 |
+| Labels       |   0 |                     1 (int) |         0 |        0 |      0, 1 |            1 (named) | 130, 162 |
+| LET BYTE     |   1 |                           0 |         1 |     0, 1 |      0, 1 |        0, 2 (scoped) |        - |
+| LET INT      |   1 |                     1( int) |         1 |     0, 1 |      0, 1 |        0, 2 (scoped) |        - |
+| LET STRING   |   1 | 0, 1, 2 (byte, int, string) |         1 |        1 |      0, 1 |        0, 2 (scoped) |        - |
+| CONST BYTE   |   1 |                    0 (byte) |         0 |     0, 1 |      0, 1 | 0, 1 (named, scoped) |        - |
+| CONST INT    |   1 |                    1 ( int) |         0 |     0, 1 |      0, 1 | 0, 1 (named, scoped) |        - |
+| CONST STRING |   1 |                 2 ( string) |         0 |     0, 1 |      0, 1 | 0, 1 (named, scoped) |        - |
 
 ### Line entry
 
