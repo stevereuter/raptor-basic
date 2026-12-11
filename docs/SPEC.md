@@ -306,7 +306,7 @@ WRITE 1024, AR STEP 40
 ```
 
 **_Functions_** (Functional Expressions)
-Functions transform input data into a single output value. They rely on strict functional scope marked by parentheses () to clarify operator precedence and nested parameter boundaries.
+Functions transform input data into a single output value. They rely on strict functional scope marked by parentheses () to clarify operator precedence and nested parameter boundaries. The parameters that are defined use block scope.
 
 - Syntax Style: Explicit parenthesized argument lists NAME(arg1, arg2).
 - Return Value: Evaluates to a typed result (BYTE, WORD, STR).
@@ -369,10 +369,10 @@ LET B
 CONST CB = 25
 ```
 
-A [block scoped variable](#block-scoped-variables) with type byte. Block scoped variables do require the keyword.
+A [block scoped variable](#block-scoped-variables) with type byte. Block scoped variables are only used as parameters in FOR, FN, and SUB in those blocks.
 
 ```basic
-FOR BYTE I = 0 TO 9
+FOR I = 0 TO 9
 PRINT I
 NEXT
 ```
@@ -391,7 +391,7 @@ CONST INT I = 1000
 
 ### DEF FN
 
-For defining custom functions that return a value from any part of the program. Functions use 3-4 character names, can have 1 to 3 parameters which work like [block scope variables](#temporary-block-scope-variables), and return a value. The return value is byte by default by can be int using the INT keyword. Functions can be written 2 ways.
+For defining custom functions that return a value from any part of the program. Functions use 3-4 character names, can have 1 to 3 parameters which are [block scope variables](#temporary-block-scope-variables), and return a value. The return value is byte by default by can be int using the INT keyword. Functions can be written 2 ways.
 
 **_Inline functions_** are for simple calculations and address immediately returned.
 
@@ -461,9 +461,9 @@ Loop through a number range from a specified starting point, end point, and incr
 Default single step increment
 
 ```basic
-FOR TYPE INDEX_NAME = START_VALUE TO END_VALUE [STEP STEP_VALUE = 1]
+FOR [TYPE] INDEX_NAME =  TO END_VALUE [STEP STEP_VALUE = 1]
 
-FOR BYTE I = 0 TO 10
+FOR I = 0 TO 10
 PRINT I
 NEXT
 ```
@@ -491,9 +491,9 @@ Loop through an array. A block scoped variable is use to hold the value of the c
 Use an array reference.
 
 ```basic
-DIM BYTE BA = [1, 2, 3]
+DIM BA = [1, 2, 3]
 
-FOR BYTE B IN BA
+FOR B IN BA
 PRINT B
 NEXT
 ```
@@ -501,7 +501,7 @@ NEXT
 Use an inline array constant.
 
 ```basic
-FOR BYTE I IN [1, 2, 3]
+FOR I IN [1, 2, 3]
 PRINT I
 NEXT
 ```
@@ -530,7 +530,7 @@ GOSUB DRAW
 
 #### SUB
 
-User defined subroutine definition. A subroutine is any block of code that starts with `SUB` ends with [ENDSUB](#endsub). Which is used to return to the [GOSUB](#gosub) command that called it. A `SUB` can be called by name which must be 3-4 characters or by line number. These should only be reached via a `GOSUB` due to how the [Stack](#system-stack) is used.
+User defined subroutine definition. A subroutine is any block of code that starts with `SUB` ends with [ENDSUB](#endsub). Which is used to return to the [GOSUB](#gosub) command that called it. A `SUB` can be called by name which must be 3-4 characters or by line number. These should only be reached via a `GOSUB` due to how the [Stack](#system-stack) is used. Up to 3 parameters can also, which are Block Scoped Variables.
 
 #### ENDSUB
 
@@ -657,32 +657,34 @@ Define an integer or byte variable.
 Memory: {type}{name x2}{value base on data type} (byte 4, int 5)
 
 ```basic
-LET BYTE B
+LET [TYPE] NAME [= INITIAL VALUE]
+
+LET B
 LET INT I
 ```
 
-Multiple definition of the same type can be defined inline.
+Multiple definition of the same type can be defined inline. All variables must be defined before used.
 
 ```basic
-LET BYTE A, B, C, D, E
+LET A, B, C, D, E
 ```
 
 Defining with a default value will add that value into memory. TODO: should it be okay to run these lines of code multiple times as we are really only doing an assignment, as the actual definition will be handled AOT?
 Memory: {type}{name x2}{value base on data type}{default value} (byte 5, int 7)
 
 ```basic
-LET BYTE B = 255
+LET B = 255
 LET INT I = 1000
 ```
 
 #### Block Scoped Variables
 
-Variables defined with [LET](#let) and [CONST](#const) have global scope and can be accessed anywhere. Block scoped variables can only be defined within a block scope, will only be available in that block, and will prevent access to any global variables with the same name within that block. Block Scoped variables must use a single character name.
+Variables defined with [LET](#let) and [CONST](#const) have global scope and can be accessed anywhere. Block scoped variables are function and subroutines parameters defined that will only be available in that block, and will prevent access to any global variables with the same name. Block Scoped variables must use a single character name. If you want to use a global variable, just reference it and make sure no parameter has the same name.
 
 `FOR` loops use these for the index variable, `I` below:
 
 ```basic
-FOR BYTE I = 1 TO 10
+FOR I = 1 TO 10
 REM I IS ONLY AVAILABLE HERE AND
 REM WILL PREVENT ACCESS TO A GLOBAL I
 NEXT
@@ -691,22 +693,19 @@ NEXT
 Custom functions use these as parameters, `X` and `Y` below:
 
 ```basic
-DEF FN ARA(BYTE X, BYTE Y)
+DEF FN ARA(X, Y)
 REN X AND Y ARE ONLY AVAILABLE HERE
 ENDIF
 ```
 
-But you can also add them inside any block:
+Custom subroutines can also use these as parameters, `X` and `Y` below:
 
 ```basic
-REM THESE VARIABLES ARE NOT AVAILABLE IN THE BLOCK BELOW DUE TO HAVING THE SAME NAMES
-LET INT X, Y, Z
-REM BLOCK START
-DEF FN ARA(BYTE X, BYTE Y)
-INT Z = X * Y
-RETURN Z
-REM BLOCK END
-ENDFN
+SUB ARA(X, Y)
+REN X AND Y ARE ONLY AVAILABLE HERE
+ENDSUB
+
+GOSUB ARA 2, 4
 ```
 
 A block of code is code that has a specific start and end point that is only reached via a condition. See the table below for all blacks:
@@ -714,8 +713,6 @@ A block of code is code that has a specific start and end point that is only rea
 | Start         | End                              |
 | ------------- | -------------------------------- |
 | [FOR](#for)   | [NEXT](#next)                    |
-| [IF](#if)     | [ELSE](#else) or [ENDIF](#endif) |
-| [ELSE](#else) | [ENDIF](#endif)                  |
 | [FN](#def-fn) | [ENDFN](#endfn)                  |
 | [SUB](#sub)   | [ENDSUB](#endsub)                |
 
@@ -751,6 +748,8 @@ ON X GOTO 10, 20, 30
 
 #### ON GOSUB
 
+This can only be used with subroutines without parameters.
+
 ```basic
 ON VALUE GOSUB ...LINE
 
@@ -765,7 +764,7 @@ Outputs PETSCII text and characters to the screen at the current cursor position
 PRINT STRING
 PRINT "HELLO"
 
-LET STRING NM = "RAPTOR"
+LET STR NM = "RAPTOR"
 PRINT "HELLO ", NM
 
 PRINT BYTE
@@ -1051,7 +1050,7 @@ WRITE 1024, BA STEP 40
 
 This would write vertically on the screen.
 
-You can also write from an int value instead of an array to allow a simplified way to update registers that are designed to hold int values (such as SID frequency and pulse width.)
+You can also write from an `INT` value instead of an array to allow a simplified way to update registers that are designed to hold `INT` values (such as SID frequency and pulse width.)
 
 ```basic
 WRITE $D400, 12000
