@@ -247,13 +247,13 @@ Comparison operators are evaluated using a false value of 0. All other values ar
 ```basic
 IF A THEN PRINT "TRUE"
 
-IF !A THEN PRINT "FALSE"
+IF NOT A THEN PRINT "FALSE"
 ```
 
 | Comparison               | Expression |
 | ------------------------ | ---------: |
 | equal to                 |     3 == 3 |
-| not equal to             |     3 != 5 |
+| not equal to             |     3 <> 5 |
 | greater than             |      5 > 3 |
 | less than                |      3 < 5 |
 | greater than or equal to |     5 >= 5 |
