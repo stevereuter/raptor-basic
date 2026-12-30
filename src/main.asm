@@ -13,37 +13,7 @@ jmp main
 
 main
 
-    ; jsr read_line_kernel
-
-    lda #0
-    sta RT_PARAM_1
-    lda #$04
-    sta RT_PARAM_1 + 1
-
-    lda #3
-    sta (RT_PARAM_1),y
-    iny
-    sta (RT_PARAM_1),y
-    lda #50
-    iny
-    sta (RT_PARAM_1),y
-    iny
-    sta (RT_PARAM_1),y
-    iny
-    sta (RT_PARAM_1),y
-    iny
-    sta (RT_PARAM_1),y
-    iny
-    sta (RT_PARAM_1),y
-
-    lda #8
-    sta RT_RTN_REF
-    lda #04
-    sta RT_RTN_REF + 1
-
-    ldy #0
-
-    jsr string_to_int
+    jsr read_line_kernel
 
 rts
 ; core subroutines
@@ -53,4 +23,5 @@ rts
 !src "src/primitives/compare.asm"
 !src "src/subroutines/string.asm"
 !src "src/subroutines/print.asm"
+!src "src/subroutines/memory.asm"
 !src "src/interpreter/entry.asm"

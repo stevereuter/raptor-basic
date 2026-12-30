@@ -112,51 +112,17 @@ Once the program is interpreted it's stored as byte code. Everything to be proce
 - string size
 - string data
 
-#### General
+| Bit     | Description | Values                                                                    |
+| ------- | ----------- | ------------------------------------------------------------------------- |
+| 1       | source      | 0: system (named sub/func, lines) 1: user (varables, fn, sub)             |
+| 2 and 3 | data type   | 00: byte, 01: int, 10: string, 11: function                               |
+| 4       | mutable     | 0: no, static, 1: yes, variable                                           |
+| 5       | array       | 0: no, single, 1: yes, array                                              |
+| 6       | source      | 0: no, reference, 1: yes                                                  |
+| 7       | named       | 0: no, 1: ues                                                             |
+| 8       | option      | user arrays: que, user function return: 0 (SUB) 1 (FN), system: anonymous |
 
-| Bit     | Description | Values                                                           |
-| ------- | ----------- | ---------------------------------------------------------------- |
-| 1       | source      | 0: system (named sub/func) 1: user (lines, varables, fn, sub)    |
-| 2 and 3 | data type   | 00: byte, 01: int, 10: string, 11: function                      |
-| 4       | mutable     | 0: no, static, 1: yes, variable                                  |
-| 5       | array       | 0: no, single, 1: yes, array                                     |
-| 6       | source      | 0: no, reference, 1: yes, is source                              |
-| 7 and 8 | options     | param count/number type 0: value, 1: variable (named), 2: scoped |
-
-#### Variables
-
-| Bit     | Description | Values                                      |
-| ------- | ----------- | ------------------------------------------- |
-| 1       | source      | 1: user                                     |
-| 2 and 3 | data        | 00: byte, 01: int, 10: string, 11: function |
-| 4       | mutable     | 0: static, 1: variable                      |
-| 5       | array       | 0: single, 1: array                         |
-| 6       | value       | 0: value, 1: reference                      |
-| 7 and 8 | options     | scope level 0 - 3                           |
-
-#### System Functions
-
-| Bit     | Description | Values                 |
-| ------- | ----------- | ---------------------- |
-| 1       | source      | 0: system              |
-| 2 and 3 | data        | 11: function           |
-| 4       | mutable     | 0: static              |
-| 5       | array       | 0: single              |
-| 6       | value       | 1: reference           |
-| 7 and 8 | options     | func param count 0 - 3 |
-
-#### Index
-
-| Name         | Use |              Data type 2, 4 | Mutable 8 | Array 16 | Source 32 |      Options 64, 128 |    Value |
-| :----------- | --: | --------------------------: | --------: | -------: | --------: | -------------------: | -------: |
-| Line numbers |   0 |                     1 (int) |         0 |        0 |      0, 1 |                    0 |    2, 34 |
-| Labels       |   0 |                     1 (int) |         0 |        0 |      0, 1 |            1 (named) | 130, 162 |
-| LET BYTE     |   1 |                           0 |         1 |     0, 1 |      0, 1 |        0, 2 (scoped) |        - |
-| LET INT      |   1 |                     1( int) |         1 |     0, 1 |      0, 1 |        0, 2 (scoped) |        - |
-| LET STRING   |   1 | 0, 1, 2 (byte, int, string) |         1 |        1 |      0, 1 |        0, 2 (scoped) |        - |
-| CONST BYTE   |   1 |                    0 (byte) |         0 |     0, 1 |      0, 1 | 0, 1 (named, scoped) |        - |
-| CONST INT    |   1 |                    1 ( int) |         0 |     0, 1 |      0, 1 | 0, 1 (named, scoped) |        - |
-| CONST STRING |   1 |                 2 ( string) |         0 |     0, 1 |      0, 1 | 0, 1 (named, scoped) |        - |
+See [Type Reference Tables](./TYPES.md) for complete list.
 
 ### Line entry
 
@@ -227,6 +193,7 @@ B -= 10 (B = B - 10)
 ```
 
 Shorthand for single increment and decrement:
+TODO: remove this as I want to avoid having multiple ways to do things which creates confusion. The assembly function will remain and be used when a 1 is read as the value X += 1, X -= 1
 
 ```basic
 B++ (B = B + 1)
@@ -412,6 +379,7 @@ ENDFN
 ```
 
 Returning INT
+
 ```basic
 DEF FN INT RSCN() => RND(1000)
 ```
@@ -710,11 +678,11 @@ GOSUB ARA 2, 4
 
 A block of code is code that has a specific start and end point that is only reached via a condition. See the table below for all blacks:
 
-| Start         | End                              |
-| ------------- | -------------------------------- |
-| [FOR](#for)   | [NEXT](#next)                    |
-| [FN](#def-fn) | [ENDFN](#endfn)                  |
-| [SUB](#sub)   | [ENDSUB](#endsub)                |
+| Start         | End               |
+| ------------- | ----------------- |
+| [FOR](#for)   | [NEXT](#next)     |
+| [FN](#def-fn) | [ENDFN](#endfn)   |
+| [SUB](#sub)   | [ENDSUB](#endsub) |
 
 ### LINK
 
