@@ -28,6 +28,48 @@ write_int:
     ldy #0
     rts
 
+; READ
+; BYTE_ARRAY = READ(REF)
+; BYTE_ARRAY                        -> RT_RTN_REF (variable pointer)
+; REF                               -> RT_PARAM_1   (source)
+; STEP (not definable by user)      -> RT_PARAM_2   (default 1)
+; for reading memory values into a byte array
+read_array:
+    ; use the array length for the length
+    lda (RT_RTN_REF),y      ; low byte
+    sta RT_TEMP
+    iny
+    lda (RT_RTN_REF),y      ; high byte
+    sta RT_TEMP + 1
+    ldy #0
+
+    ; Advance RT_RTN_REF past the 2-byte length header
+    clc
+    lda RT_RTN_REF
+    adc #2
+    sta RT_RTN_REF
+    bcc +
+    inc RT_RTN_REF + 1      ; if overflow, increment the high byte
++
+    jmp write_loop
+
+; COPY
+; COPY(FROM, TO [STEP = 1, COUNT = 1])
+; FROM  -> RT_PARAM_1   (source)
+; TO    -> RT_RTN_REF   (destination / return)
+; STEP  -> RT_PARAM_2   (default 1 forwards [2 bytes; COUNT=1, DIRECTION=0])
+; COUNT -> RT_PARAM_3   (default 1 int)
+; for copying values from one or more registers to another
+copy:
+    ; copy the count to temp and use the write loop
+    lda RT_PARAM_3
+    sta RT_TEMP
+
+    lda RT_PARAM_3 + 1
+    sta RT_TEMP + 1
+    
+    jmp write_loop
+
 ; WRITE
 ; WRITE REF, BYTE_ARRAY [STEP BYTE = 1]
 ; writes the values from a byte array into memory, with the option to change the increment (such as writing a vertical line on screen using STEP 40)
@@ -49,7 +91,7 @@ write_array:
     inc RT_PARAM_1 + 1      ; if overflow, increment the high byte
 +
 
-@loop:
+write_loop:
     ; Stop when remaining length is 0
     lda RT_TEMP
     ora RT_TEMP + 1     ; bitwise check OR check
@@ -77,23 +119,9 @@ write_array:
     lda RT_RTN_REF
     adc RT_PARAM_2      ; add step
     sta RT_RTN_REF
-    bcc @loop           ; loop if no rollover
+    bcc write_loop           ; loop if no rollover
     inc RT_RTN_REF + 1  ; increment high byte
-    jmp @loop
+    jmp write_loop
 
 @return:
-    rts
-
-; READ
-; BYTE_ARRAY = READ(REF, LIMIT)
-; for reading memory values into a byte array
-read_array:
-
-    rts
-
-; COPY
-; COPY(FROM, TO [, COUNT = 1])
-; for copying values from one or more registers to another
-copy:
-
     rts
