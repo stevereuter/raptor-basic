@@ -356,6 +356,29 @@ CONST A = 10, B = 20, C = 20
 CONST INT I = 1000
 ```
 
+### COPY
+
+Copy data from one location to another in bulk. The locations can be arrays or direct RAM registers.
+The COPY command is essentially a loop similar to FOR and uses similar syntax using to TO keyword.
+
+```basic
+COPY REF [COUNT] TO REF [STEP=1]
+
+COPY A TO B 
+```
+
+When copying from an array, all elements will be copied. When copying from RAM the number of bytes to copy is required and uses the COUNT keyword.
+
+```basic
+COPY A COUNT 10 TO B
+```
+
+When copying to RAM, you can write the data to non-consecutive registers using the STEP modifier.
+
+```basic
+COPY A TO 1024 STEP 40
+```
+
 ### DEF FN
 
 For defining custom functions that return a value from any part of the program. Functions use 3-4 character names, can have 1 to 3 parameters which are [block scope variables](#temporary-block-scope-variables), and return a value. The return value is byte by default by can be int using the INT keyword. Functions can be written 2 ways.
@@ -867,19 +890,6 @@ The `QUE` keyword can also be used to get all the current data from bottom to to
 PRINT QUE(Q)
 ```
 
-### READ
-
-Returns data from memory into an array.
-
-```basic
-BYTE_ARR = READ(START_REG, LENGTH)
-LET BYTE[3] BA
-BA = READ(1024, 3)
-
-WRITE 52244, "HELLO WORLD"
-PRINT READ(52244, 11)
-```
-
 ### RIGHT
 
 Returns the left pay off a string up to X length.
@@ -985,41 +995,4 @@ Returns the top value from a [QUE](#que). Unlike [PULL](#pull) the index is not 
 ```basic
 VALUE = TOP(QUE_REF)
 V = TOP(Q)
-```
-
-### WRITE
-
-Write data to multiple memory registers. This is a companion to [POKE](#poke) which writes a single byte.
-
-```basic
-WRITE TARGET, DATA [STEP OFFSET = 1]
-```
-
-Write from static array to consecutive registers.
-
-```basic
-WRITE 1024, [1, 2, 3]
-```
-
-This would write ABC at the beginning of the screen.
-
-Write from array variable.
-
-```basic
-LET BYTE BA = [1, 2, 3]
-WRITE 1024, BA
-```
-
-Write to non consecutive registers by step interval.
-
-```basic
-WRITE 1024, BA STEP 40
-```
-
-This would write vertically on the screen.
-
-You can also write from an `INT` value instead of an array to allow a simplified way to update registers that are designed to hold `INT` values (such as SID frequency and pulse width.)
-
-```basic
-WRITE $D400, 12000
 ```
