@@ -364,7 +364,7 @@ The COPY command is essentially a loop similar to FOR and uses similar syntax us
 ```basic
 COPY REF [COUNT] TO REF [STEP=1]
 
-COPY A TO B 
+COPY A TO B
 ```
 
 When copying from an array, all elements will be copied. When copying from RAM the number of bytes to copy is required and uses the COUNT keyword.
@@ -747,6 +747,16 @@ ON VALUE GOSUB ...LINE
 ON X GOSUB 10, 20, 30
 ```
 
+### PINT (Poke INT)
+
+For writing an INT value into memory, such as SID voice frequency. This is a companion to [POKE](#poke) but writes 2 bytes of data instead of 1.
+
+```basic
+PINT REGISTER_INT, VALUE_INT
+
+PINT 54272, 1000
+```
+
 ### PRINT
 
 Outputs PETSCII text and characters to the screen at the current cursor position. Multiple strings and PETSCII byte values can be chained with commas without inserting extra spaces or trailing newlines (use 13 explicitly when you want a carriage return).
@@ -774,10 +784,11 @@ B = PEEK(57820)
 
 ### POKE
 
-Set the value in memory.
+For writing a byte value in memory.
 
 ```basic
 POKE REGISTER_INT, VALUE_BYTE
+
 POKE 57280, 1
 ```
 
